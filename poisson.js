@@ -27,9 +27,6 @@ function calcularPoisson(mu, x) {
   const probExacta = (parte1 * parte2) / parte3;
 
   // Probabilidad acumulada: P(X <= x) = P(X = 0) + P(X = 1) + ... + P(X = x)
-  // Partimos desde P(X = 0) = e^(-μ) y en cada paso k usamos:
-  // P(X = k) = P(X = k - 1) * (μ / k)
-  // Así evitamos recalcular potencias y factoriales desde cero en cada iteración.
   let probActual = parte1; // P(X = 0)
   let pMenorIgual = probActual;
 
@@ -38,15 +35,17 @@ function calcularPoisson(mu, x) {
     pMenorIgual += probActual;
   }
 
-  // Evitar pequeños desvíos de punto flotante fuera del rango [0, 1]
+  // Asegurar que la probabilidad siempre este entre 0 y 1
   pMenorIgual = Math.min(1, Math.max(0, pMenorIgual));
 
-  // Relaciones de probabilidad discreta:
-  // P(X < x)  = P(X <= x) - P(X = x)  (0 si x === 0)
-  // P(X > x)  = 1 - P(X <= x)
-  // P(X >= x) = 1 - P(X < x)
-  const pMenorQue = x > 0 ? Math.max(0, pMenorIgual - probExacta) : 0;
+
+  //pMenorQue toma el valor de menor o igual y le resta la probabilidad exacta, eliminando asi la probabilidad = y deja solamente las menores
+  const pMenorQue = x > 0 ? Math.max(0, pMenorIgual - probExacta) : 0; 
+  // los signos "?" y ":" funcionan como validadores para que no se generen valores negativos 
+
+  //pMayorQue aprovecha la regla del complemento y le resta a 1 la probabilidad de menor o igual, eliminando asi la probabilidad = y deja solamente las mayores
   const pMayorQue = Math.max(0, 1 - pMenorIgual);
+  //pMayorIgual aprovecha la regla del complemento y le resta a 1 la probabilidad de menor que, eliminando asi la probabilidad < y deja solamente las mayores o iguales
   const pMayorIgual = Math.max(0, 1 - pMenorQue);
 
   return {
