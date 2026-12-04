@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora de Poisson</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header>
+    <div class="wrap">
+      <a href="#" class="logo serif"><i>μ</i><span>Poisson<b>·</b>lab</span></a>
+      <nav aria-label="Principal">
+        <a href="#calc">Calculadora</a>
+        <a href="#como">Cómo funciona</a>
+        <a href="#formula">Fórmula</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Distribución de probabilidad discreta</span>
+      <h1 class="serif">Resuelve la distribución de Poisson <em>en segundos</em></h1>
+      <p>Ingresa el promedio de eventos (μ) y el valor que buscas (X). Te mostramos la probabilidad, la tabla completa y el paso a paso.</p>
+    </div>
+  </section>
+
+  <main id="calc" class="wrap">
+    <div class="grid">
+
+      <form class="card datos" id="form" novalidate>
+        <h2 class="serif">Tus datos</h2>
+
+        <div class="campo" id="campo-lambda">
+          <label for="lambda-num"><span>Promedio de eventos (μ)</span><span id="lambda-ver">3,5</span></label>
+          <input id="lambda-rango" type="range" min="0.1" max="20" step="0.1" value="3.5" aria-label="Promedio de eventos μ (deslizador)">
+          <input id="lambda-num" type="number" min="0" step="any" value="3.5">
+          <span class="ayuda">Ej: llegan 3,5 clientes por hora</span>
+          <span class="msg-error" id="err-lambda"></span>
+        </div>
+
+        <div class="campo" id="campo-k">
+          <label for="k"><span>Número de eventos (X)</span></label>
+          <input id="k" type="number" min="0" step="any" value="4">
+          <span class="msg-error" id="err-k"></span>
+        </div>
+
+        <div class="campo">
+          <span class="lbl">Quiero calcular</span>
+          <div class="modos" role="group" aria-label="Tipo de probabilidad">
+            <button type="button" class="modo activo" data-modo="eq">P(X = x)</button>
+            <button type="button" class="modo" data-modo="lt">P(X &lt; x)</button>
+            <button type="button" class="modo" data-modo="le">P(X ≤ x)</button>
+            <button type="button" class="modo" data-modo="gt">P(X &gt; x)</button>
+            <button type="button" class="modo" data-modo="ge">P(X ≥ x)</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn">Calcular</button>
+      </form>
+
+      <section class="card resultado" aria-live="polite">
+        <div class="alerta" id="alerta">Revisa los datos ingresados para ver el resultado.</div>
+
+        <div id="contenido">
+          <div class="top">
+            <div class="main-res">
+              <span class="etq" id="res-etq">Probabilidad de exactamente 4 eventos</span>
+              <span class="big serif" id="res-pct">18,88%</span>
+              <span class="sub" id="res-sub">P(X = 4) = 0,1888</span>
+            </div>
+            <div class="stats">
+              <div class="stat"><span>Media (μ)</span><span id="st-media">3,50</span></div>
+              <div class="stat"><span>Varianza (μ)</span><span id="st-var">3,50</span></div>
+              <div class="stat"><span>Desv. est. (√μ)</span><span id="st-de">1,87</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cinco">
+          <div class="mini" data-mini="eq"><span id="mi-eq-t">Exactamente 4</span><span id="mi-eq">0,1888</span></div>
+          <div class="mini" data-mini="lt"><span id="mi-lt-t">Menos de 4</span><span id="mi-lt">0,5366</span></div>
+          <div class="mini" data-mini="le"><span id="mi-le-t">Como máximo 4</span><span id="mi-le">0,7254</span></div>
+          <div class="mini" data-mini="gt"><span id="mi-gt-t">Más de 4</span><span id="mi-gt">0,2746</span></div>
+          <div class="mini" data-mini="ge"><span id="mi-ge-t">Al menos 4</span><span id="mi-ge">0,4634</span></div>
+        </div>
+
+        <div class="bloque-tabla">
+          <span class="titulo-sec" id="tabla-titulo">Tabla de probabilidades (μ = 3,50)</span>
+          <div class="tabla-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>X</th>
+                  <th>P(X = x)</th>
+                  <th>P(X &lt; x)</th>
+                  <th>P(X ≤ x)</th>
+                  <th>P(X &gt; x)</th>
+                  <th>P(X ≥ x)</th>
+                </tr>
+              </thead>
+              <tbody id="tabla"></tbody>
+            </table>
+          </div>
+          <span class="ayuda">La fila destacada es el valor que buscaste.</span>
+        </div>
+
+        <div class="pasos">
+          <span class="titulo-sec">Paso a paso</span>
+          <span class="formula serif" id="paso">P(X = 4) = (3,50^4 · e^(-3,50)) / 4! = 0,1888</span>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <section id="como" class="wrap como">
+    <h2 class="serif">¿Cómo funciona?</h2>
+    <div class="pasos3">
+      <div class="paso"><span class="n serif">01</span><h3>Define μ</h3><p>El promedio de veces que ocurre un evento en un intervalo dado: por hora, por día o por unidad.</p></div>
+      <div class="paso"><span class="n serif">02</span><h3>Elige X</h3><p>La cantidad de eventos que quieres evaluar, ya sea exacta, menor, mayor o acumulada.</p></div>
+      <div class="paso"><span class="n serif">03</span><h3>Lee el resultado</h3><p>Revisa la probabilidad principal, la tabla de valores cercanos y el planteamiento paso a paso.</p></div>
+    </div>
+  </section>
+
+  <section id="formula" class="wrap banda">
+    <div class="caja">
+      <div>
+        <h2 class="serif">La fórmula de Poisson</h2>
+        <p>Útil para modelar llegadas o eventos independientes con tasa promedio constante μ, como llamadas o visitas.</p>
+      </div>
+      <div class="f serif">P(X = x) = (<span>μ</span>ˣ · e⁻<span>μ</span>) / x!</div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <span class="serif">Poisson·lab</span>
+      <span>Herramienta de estadística · Distribución de Poisson</span>
+    </div>
+  </footer>
+
+  <script src="poisson.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
